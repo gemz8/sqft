@@ -757,6 +757,26 @@ body.no-contact-anim .connect-wording{display:none}
 @media(max-width:860px){.adm-home-sec{scroll-margin-top:138px;padding:19px 16px}.adm-jumps button{flex:1 1 42%}}
 .adm-toast{position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,80px);z-index:99;background:#fff;color:#111;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:15px 26px;border-radius:30px;opacity:0;transition:transform .5s cubic-bezier(.22,1,.36,1),opacity .4s;pointer-events:none;text-align:center;max-width:calc(100vw - 36px)}
 .adm-toast.show{opacity:1;transform:translate(-50%,0)}
+.adm-actions{flex-wrap:wrap;justify-content:flex-end}
+.adm-btn.cloud{background:#1d6f4a;border-color:#2fa36b;color:#fff}
+.adm-btn.cloud:hover{background:#24855a}
+.adm-btn.cloud:disabled{opacity:.55;cursor:wait}
+.cloud-bar{padding:11px clamp(18px,4vw,44px);font-size:12.5px;font-weight:600;letter-spacing:.04em;line-height:1.6;color:#cfe8da;background:rgba(29,111,74,.16);border-bottom:1px solid rgba(255,255,255,.12)}
+.cloud-bar.warn{color:#ffe1a8;background:rgba(201,164,92,.14)}
+.adm-login{position:fixed;inset:0;z-index:96;background:rgba(4,6,10,.96);display:none;align-items:center;justify-content:center;padding:22px;font-family:Montserrat,Arial,sans-serif}
+.adm-login.open{display:flex}
+.adm-login-card{width:min(430px,100%);border:1px solid rgba(201,164,92,.55);background:#0b0f16;padding:34px 30px;max-height:92svh;overflow-y:auto}
+.adm-login-card .logo-mark{width:52px;height:52px;margin-bottom:16px}
+.adm-login-card h2{font-size:21px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+.adm-login-card h2 span{color:var(--gold)}
+.adm-login-card p{font-size:13px;font-weight:300;line-height:1.8;color:#ccc;margin-bottom:20px}
+.adm-login-card label{display:block;font-size:10.5px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:#bbb;margin:16px 0 8px}
+.adm-login-card input{width:100%;background:#0e131c;border:1px solid rgba(255,255,255,.28);border-radius:4px;color:#fff;font-family:inherit;font-size:15px;padding:13px 14px;outline:none}
+.adm-login-card input:focus{border-color:var(--gold)}
+.adm-login-card .adm-btn{width:100%;margin-top:14px;text-align:center}
+.adm-login-status{font-size:12.5px;line-height:1.7;color:#b9f4d4;margin-top:16px;min-height:20px}
+.adm-login-status.warn{color:#ffe1a8}
+@media(max-width:860px){.cloud-bar{padding:10px 16px;font-size:12px}.adm-top{flex-wrap:wrap}}
 @media(max-width:860px){
   .admin.open{flex-direction:column}
   .adm-side{width:100%;flex:0 0 auto;padding:14px 0 0;overflow:visible}
@@ -1133,7 +1153,9 @@ body.no-contact-anim .connect-wording{display:none}
     </div>
     <nav class="adm-nav" id="admNav" aria-label="Admin settings"></nav>
     <div class="adm-side-foot">
+      <button class="adm-btn cloud" data-act="save-cloud">☁ Save to Cloud</button>
       <button class="adm-btn" data-act="view">View Site</button>
+      <button class="adm-btn" data-act="cloud-logout" id="cloudLogoutBtn" hidden>Log Out</button>
       <button class="adm-btn danger" data-act="reset">Reset Original</button>
     </div>
   </aside>
@@ -1143,15 +1165,38 @@ body.no-contact-anim .connect-wording{display:none}
       <div class="adm-actions">
         <button class="adm-btn view" data-act="view">View Site</button>
         <button class="adm-btn save" data-act="save">Save</button>
+        <button class="adm-btn cloud" id="saveCloudBtn" data-act="save-cloud">☁ Save to Cloud</button>
       </div>
     </div>
+    <div class="cloud-bar" id="cloudStatus" role="status">☁ Connecting to cloud…</div>
     <div class="adm-body" id="admBody"></div>
   </div>
   <input type="file" id="admFile" accept="image/*" hidden>
   <input type="file" id="admVideoFile" accept="video/*,.mp4,.webm,.mov" hidden>
 </div>
+<div class="adm-login" id="admLogin" aria-hidden="true">
+  <div class="adm-login-card">
+    <svg class="logo-mark" role="img" aria-label="SquareFeet logo"><use href="#squarefeet-logo"/></svg>
+    <h2>SquareFeet <span>Admin</span></h2>
+    <p>Owner login — same email and password as your Ai Studio Admin. After login, press <b>☁ Save to Cloud</b> and every visitor sees your hero video, images and all changes.</p>
+    <label for="loginEmail">Owner Email</label>
+    <input type="email" id="loginEmail" value="infogemzlk@gmail.com" autocomplete="username">
+    <label for="loginPass">Password</label>
+    <input type="password" id="loginPass" autocomplete="current-password" placeholder="Your owner password">
+    <div id="newPassWrap" hidden>
+      <label for="newPass">New Password</label>
+      <input type="password" id="newPass" autocomplete="new-password" placeholder="Type new password">
+    </div>
+    <button class="adm-btn save" id="loginBtn" type="button">Log In To Admin</button>
+    <button class="adm-btn" id="forgotPass" type="button">Forgot Password — Email Me</button>
+    <div class="adm-login-status" id="loginStatus" role="status"></div>
+    <button class="adm-btn" id="loginFallback" type="button">Open Admin Without Cloud (This Browser Only)</button>
+    <button class="adm-btn" id="loginView" type="button">View Site</button>
+  </div>
+</div>
 <div class="adm-toast" id="admToast" role="status"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script>
 /* SquareFeet Construction — TRULY separate pages, like the Gemz website:
      index.html  brand.html  residences.html  projects.html
@@ -1162,10 +1207,14 @@ body.no-contact-anim .connect-wording{display:none}
    Admin → Pages → "Export Separate HTML Files" downloads the real
    separate files above (each one opens its own page, menu links go
    file to file). Admin edits wording, photos, animation on/off, timing,
-   colours, logo and links. Sample save is in this browser's big
-   IndexedDB storage (old small localStorage save is moved there
-   automatically); cloud save comes later so every visitor on every
-   device sees the changes. */
+   colours, logo and links. Changes save at once in this browser's big
+   IndexedDB storage (fallback), and the owner (hidden #admin,
+   infogemzlk@gmail.com - same login as Ai Studio) presses Save to
+   Cloud to publish everything - hero video, images, catalogue,
+   wording - to Supabase (table sqft_site_settings, bucket
+   sqft-media) so every visitor on every device sees it. Visitors
+   load the cloud version automatically; with no cloud content yet,
+   the browser save / built-in content shows. */
 var PAGES=['home','brand','residences','projects','interiors','boutiques','appointment','contact'];
 /* which sections each page shows — Express Your Interest + footer go on EVERY page */
 var PAGE_SECTIONS={home:['home','projects','collection','awards','featured','ambassador'],brand:['leaders','brandstory','awards','collection'],residences:['catalog','collection','featured'],projects:['catalog','projects','featured'],interiors:['catalog','collection'],boutiques:['catalog','boutiques','ambassador'],appointment:['appointment'],contact:[]};
@@ -1315,7 +1364,7 @@ try{
   if(savedOld){S=mergeDeep(DEFAULTS,JSON.parse(savedOld));hadLocalSave=true;}
 }catch(e){}
 var draft=deep(S);
-var storageMode='idb',initialLoadDone=false,editedBeforeLoad=false,
+var storageMode='idb',initialLoadDone=false,editedBeforeLoad=false,sqftEdited=false,hadBrowserSave=false,
     editsAfterReset=false,lastPersistOk=null;
 var idbDbPromise=null;
 function idbOpen(){
@@ -1414,9 +1463,11 @@ var storageReady=idbGet().then(function(loaded){
   if(editedBeforeLoad){
     /* the owner already changed something: keep that, it saves next */
   }else if(loaded&&typeof loaded==='object'){
+    hadBrowserSave=true;
     applyLoadedSettings(loaded);
     removeOldLocalSave(); /* stale small copy, IndexedDB is the save now */
   }else if(hadLocalSave){
+    hadBrowserSave=true;
     return idbPut(deep(S)).then(function(){
       removeOldLocalSave();
     },function(){
@@ -1580,15 +1631,16 @@ var heroInView=true,heroVideoAppliedSrc='';
    Save, no giant text copy). Uploads up to about 10 MB are then also
    saved in IndexedDB; bigger ones play this session only, with a clear
    message. */
-var sessionVideo={url:'',name:'',size:0,persisted:false,pending:false};
+var sessionVideo={url:'',name:'',size:0,persisted:false,pending:false,file:null};
 function heroVideoSrc(){return sessionVideo.url||(S.heroVideo&&S.heroVideo.src)||'';}
 function fmtMB(bytes){return (bytes/1048576).toFixed(1)+' MB';}
 function clearSessionVideo(){
   if(sessionVideo.url)URL.revokeObjectURL(sessionVideo.url);
-  sessionVideo={url:'',name:'',size:0,persisted:false,pending:false};
+  sessionVideo={url:'',name:'',size:0,persisted:false,pending:false,file:null};
 }
 /* copy the Admin hero-video settings to the live site right now */
 function syncHeroVideoToSite(){
+  sqftEdited=true;markCloudDirty();
   S.heroVideo=deep(draft.heroVideo);
   if(sessionVideo.url&&!sessionVideo.persisted)S.heroVideo.src='';
   applyHeroVideo();
@@ -2426,9 +2478,12 @@ function openAdmin(){
   adminEl.classList.add('open');adminEl.setAttribute('aria-hidden','false');
   document.documentElement.style.overflow='hidden';setMenu(false);search.classList.remove('open');
   renderAdminNav();renderAdminPanel(true);
+  cloudGate(); /* owner login first; browser-only fallback on the login card */
 }
 function closeAdmin(silent){
   adminOpen=false;
+  var lg=document.getElementById('admLogin');
+  if(lg){lg.classList.remove('open');lg.setAttribute('aria-hidden','true');}
   applyHeroVideo();
   adminEl.classList.remove('open');adminEl.setAttribute('aria-hidden','true');
   document.documentElement.style.overflow='';
@@ -2527,10 +2582,9 @@ function objImg(path){
     photoLinkField('Photo — link / path',path,src)+
     '<div class="adm-img-btns"><button class="adm-btn small" data-act="change-img" data-path="'+path+'">Change Photo</button></div></div>';
 }
-var SAVE_NOTE='<div class="adm-note"><b>Everything applies at once and saves</b> — add or change a photo, video or wording in any section and it goes on the website and saves in this browser straight away, no Save step. '+
-  'Close the site and open it again in this browser and your photos are still here. Uploaded photos are made smaller automatically (max 1600px) so many photos fit. '+
-  'Press <b>View Site</b> and it opens at the section you just changed, showing your new photo first. '+
-  'This sample saves in this browser only; cloud save comes later so every visitor on every device sees your changes.</div>';
+var SAVE_NOTE='<div class="adm-note"><b>Everything applies at once</b> — add or change a photo, video or wording in any section and it shows on the website in this browser straight away and saves here automatically. '+
+  'Then press <b>☁ Save to Cloud</b> (top right, owner login) and <b>every visitor on every phone and computer sees it</b> — hero video, hero images, catalogue cards, all pages. '+
+  'Press <b>View Site</b> and it opens at the section you just changed, showing your new photo first.</div>';
 /* catalogue box cards editor, one per catalogue page */
 function catalogAdminHTML(page,label){
   if(!draft.catalog)draft.catalog=deep(DEFAULTS.catalog);
@@ -2539,7 +2593,7 @@ function catalogAdminHTML(page,label){
   var h='<div class="adm-sec">'+label+' — Catalogue Box Cards</div>'+
     '<p class="adm-hint" style="margin-bottom:18px">These box cards show on the <b>'+label+'</b> page: photo, title and short description. '+
     'Visitors tap a card to see the big photo and details, then Express Your Interest. '+
-    'Add, remove, order or edit any card — it goes on the website <b>at once</b>. Press <b>View Site</b> to see the catalogue.</p>';
+    'Add, remove, order or edit any card — it shows here <b>at once</b>; press <b>☁ Save to Cloud</b> and visitors see it too. Press <b>View Site</b> to see the catalogue.</p>';
   list.forEach(function(_,i){
     h+='<div class="adm-card"><h3>Catalogue Card <span>'+(i+1)+'</span></h3>'+objImg('catalog.'+page+'.'+i+'.img')+
       '<div class="adm-grid">'+fText('Card Title','catalog.'+page+'.'+i+'.title',true)+
@@ -2563,7 +2617,7 @@ function panelHTML(){
       'Edit the menu name, the big heading wording at the top of the page, its photo, or hide a page from the menu.</p>'+
       '<div class="adm-card"><h3>Export <span>Separate HTML Files</span></h3>'+
       '<p class="adm-hint">Downloads one ZIP with the 9 separate page files above, ready to upload like the Gemz website. '+
-      'Your changes are already saved automatically, so they are inside. Photos and the hero video stay in the assets folder next to the files.</p>'+
+      'After ☁ Save to Cloud, these files also load your cloud video, photos and wording automatically — visitors always see the latest published version.</p>'+
       '<div class="adm-addrow"><button class="adm-btn save" data-act="export-pages">Export Separate HTML Files (.zip)</button></div></div>';
     PAGES.forEach(function(p){
       var pg=draft.pages[p];
@@ -2593,8 +2647,8 @@ function panelHTML(){
         (sessionVideo.url?esc(sessionVideo.name)+' ('+fmtMB(sessionVideo.size)+') — ':'')+
         (sessionVideo.pending?'Saving in this browser\u2026'
           :sessionVideo.url&&sessionVideo.persisted?'Saved in this browser.'
-          :sessionVideo.url?'Playing now in this session only — too big for browser save, or browser save is full/blocked. For permanent: upload a smaller video (under about 10 MB), or put the file in the assets folder and paste <b>assets/hero.mp4</b> below.'
-          :hvIsData?'Saved in this browser.'
+          :sessionVideo.url?'Playing now in this browser — press <b>☁ Save to Cloud</b> and visitors will see this video too.'
+          :hvIsData?'Saved in this browser — press <b>☁ Save to Cloud</b> to publish it to visitors.'
           :'Video link / path: '+esc(hv.src))+
         '</span></div>';
     }
@@ -2620,8 +2674,8 @@ function panelHTML(){
       fText('Button Wording','texts.heroCta')+'</div>'+
       '<div class="adm-sec">Section 1 — Hero Video &amp; Images</div>'+
       '<p class="adm-hint" style="margin-bottom:18px">Add your hero video and hero images yourself here. '+
-      'Upload a video and it turns <b>On</b> and goes on the hero <b>at once — no Save needed for the video</b>. '+
-      'Video <b>Off</b> = your hero images below show one by one. Wording, images and timing also apply at once.</p>'+
+      'Upload a video and it turns <b>On</b> and goes on the hero <b>at once</b>. Then press <b>☁ Save to Cloud</b> (top right) — the video uploads to the cloud and <b>every visitor sees it</b>. '+
+      'Video <b>Off</b> = your hero images below show one by one. Wording, images and timing also apply at once, and Save to Cloud publishes them all.</p>'+
       '<div class="adm-card"><h3>Hero <span>Video</span></h3>'+
       (hvPreview
         ?'<video class="adm-video" src="'+esc(hvPreview)+'"'+(hv.poster?' poster="'+esc(hv.poster)+'"':'')+' autoplay muted loop playsinline controls></video>'+hvStatus
@@ -2640,9 +2694,9 @@ function panelHTML(){
       (hvPreview&&hv.on?'<button class="adm-btn small save" data-act="view">View Site — See Hero Video</button>':'')+
       (hvPreview?'<button class="adm-btn small danger" data-act="remove-video">Remove Video</button>':'')+
       '</div>'+
-      '<p class="adm-hint" style="margin-top:14px">Upload MP4 or WebM. A video under about 10 MB also saves in this browser, so it is still there next time. '+
-      'A bigger video plays now in this session only — for permanent, put the file in the assets folder and paste its path above, like <b>assets/hero.mp4</b>. '+
-      'Remove Video takes it away at once and the hero images show again.</p>'+
+      '<p class="adm-hint" style="margin-top:14px">Upload MP4 or WebM (up to about 50 MB for cloud). A video under about 10 MB also saves in this browser. '+
+      'Press <b>☁ Save to Cloud</b> after uploading — that is what makes visitors on phones and other computers see your video and images. '+
+      'Remove Video takes it away at once and the hero images show again; Save to Cloud again to publish the removal.</p>'+
       '<div style="margin-top:20px"><p class="adm-hint" style="margin-bottom:10px"><b>Poster photo</b> — shows while the video loads, and if the video cannot play.</p>'+
       objImg('heroVideo.poster')+
       '<div class="adm-img-btns"><button class="adm-btn small danger" data-act="clear-img" data-path="heroVideo.poster">Remove Poster Photo</button></div></div>'+
@@ -2895,10 +2949,24 @@ function panelHTML(){
       '<div class="adm-sec">Footer Wording</div><div class="adm-grid">'+
       fText('Footer Line — Bold Part','texts.footerTag1')+fText('Footer Line — Thin Part','texts.footerTag2')+'</div>'+
       imgList('Footer Background Photos — Slow Zoom Slides','footerImages')+
+      '<div class="adm-sec">☁ Cloud Save — Visitors See Your Changes</div>'+
+      '<p class="adm-hint" style="margin-bottom:12px">'+esc(lastCloudStatusMsg)+'</p>'+
+      '<p class="adm-hint" style="margin-bottom:16px">Open Admin by adding <b>#admin</b> to the end of the site link — visitors see no Admin mark. '+
+      'Log in with <b>infogemzlk@gmail.com</b> (same password as Ai Studio Admin), make your changes, then press <b>☁ Save to Cloud</b>. '+
+      'Your hero video, hero images, catalogue cards and all wording upload to the cloud and every visitor sees them automatically. '+
+      'Changes also keep saving in this browser as a backup.</p>'+
+      '<div class="adm-addrow"><button class="adm-btn cloud" data-act="save-cloud">☁ Save to Cloud</button>'+
+      (cloudUser?'<button class="adm-btn" data-act="cloud-logout">Log Out ('+esc(cloudUser.email||'')+')</button>'
+                :'<button class="adm-btn" data-act="cloud-login-open">Owner Log In</button>')+'</div>'+
+      '<div class="adm-card" style="margin-top:18px"><h3>One-Time Cloud <span>Setup</span></h3>'+
+      '<p class="adm-hint" style="margin-bottom:14px">Only once, before the first Save to Cloud: <b>1)</b> Download <b>setup.sql</b> below. '+
+      '<b>2)</b> Open Supabase → your Ai Studio project → <b>SQL Editor</b> → New query. <b>3)</b> Paste the whole file and press <b>Run</b>. '+
+      '<b>4)</b> Come back here, log in, press <b>☁ Save to Cloud</b>. That creates the SquareFeet table and photo/video storage — Ai Studio and WC are not touched.</p>'+
+      '<div class="adm-addrow"><button class="adm-btn save" data-act="download-sql">Download setup.sql</button>'+
+      '<button class="adm-btn" data-act="copy-sql">Copy Setup SQL</button></div></div>'+
       '<div class="adm-sec">Admin</div>'+
-      '<p class="adm-hint" style="margin-bottom:16px">Open Admin by adding <b>#admin</b> to the end of the site link. Visitors see no Admin mark. '+
-      'This sample saves in this browser only; cloud save comes later so all visitors see changes.</p>'+
-      '<div class="adm-addrow"><button class="adm-btn danger" data-act="reset">Reset Everything To Original</button></div>';
+      '<div class="adm-addrow"><button class="adm-btn danger" data-act="reset">Reset Everything To Original</button></div>'+
+      '<p class="adm-hint" style="margin-top:12px">Reset changes this browser back to the original. Press ☁ Save to Cloud after resetting if visitors should see the original too.</p>';
   }
   return h;
 }
@@ -2964,6 +3032,7 @@ function focusPath(path){
 }
 var SAVE_FAIL_MSG='Showing on website now \u2713 \u2014 but browser save is FULL/blocked, so this session only. Remove some big photos, then change it again.';
 function commitDraft(msg,focus){
+  sqftEdited=true;markCloudDirty();
   markViewForPanel();
   S=deep(draft);
   if(sessionVideo.url&&!sessionVideo.persisted)S.heroVideo.src='';
@@ -3068,14 +3137,15 @@ admVideoFile.addEventListener('change',function(){
   clearSessionVideo();
   var url=URL.createObjectURL(file);
   var canSave=file.size<=10*1024*1024;
-  sessionVideo={url:url,name:file.name,size:file.size,persisted:false,pending:canSave};
+  sessionVideo={url:url,name:file.name,size:file.size,persisted:false,pending:canSave,file:file};
+  sqftEdited=true;markCloudDirty();
   draft.heroVideo.src='';
   draft.heroVideo.on=true;
   pendingView={page:'home',section:'#home'};
   syncHeroVideoToSite(); /* hero behind Admin already has the video */
   renderAdminPanel(false); /* preview above plays it straight away */
-  toast(canSave?'Video ON \u2713 Press View Site to see the hero'
-               :'Video ON now \u2014 session only, too big to save. Press View Site',6500);
+  toast(canSave?'Video ON \u2713 Press \u2601 Save to Cloud so visitors see it'
+               :'Video ON now \u2014 press \u2601 Save to Cloud to publish it to visitors',7000);
   if(!canSave)return;
   var reader=new FileReader();
   reader.onload=function(){
@@ -3092,11 +3162,11 @@ admVideoFile.addEventListener('change',function(){
         sessionVideo.persisted=true;
         applyHeroVideo();
         if(adminOpen&&admPanel==='home')renderAdminPanel(false);
-        toast('Video saved in this browser \u2713 Press View Site',5500);
+        toast('Video saved in this browser \u2713 Press \u2601 Save to Cloud for visitors',6000);
       }else{
         S.heroVideo.src=''; /* session object URL keeps it playing */
         if(adminOpen&&admPanel==='home')renderAdminPanel(false);
-        toast('Video playing now \u2014 browser save full/blocked, so this session only',6500);
+        toast('Video playing now \u2014 press \u2601 Save to Cloud to publish it',6500);
       }
     });
   };
@@ -3141,10 +3211,8 @@ adminEl.addEventListener('change',function(e){
   if(e.target.dataset.imgpreview)renderAdminPanel(false);
 });
 function saveAdmin(){
-  var sessionOnly=!!(sessionVideo.url&&!sessionVideo.persisted&&draft.heroVideo.on);
-  commitDraft(sessionOnly
-    ?'Saved \u2713 \u2014 video plays this session only (too big for browser save)'
-    :'Saved \u2713 website updated \u2014 press View Site to see it');
+  if(cloudUser){commitDraft(null);saveToCloud();return;}
+  commitDraft('Saved \u2713 in this browser \u2014 log in and press \u2601 Save to Cloud so visitors see it',null);
 }
 /* ---------- export: the real separate page files (like Gemz) ---------- */
 function pageFileHTML(page){
@@ -3180,6 +3248,10 @@ function pageFileHTML(page){
   if(catDet){catDet.classList.remove('open');catDet.setAttribute('aria-hidden','true');}
   var intNote=root.querySelector('#interestNote');
   if(intNote){intNote.hidden=true;intNote.textContent='';}
+  var lgEl=root.querySelector('#admLogin');
+  if(lgEl){lgEl.classList.remove('open');lgEl.setAttribute('aria-hidden','true');}
+  ['#loginPass','#newPass'].forEach(function(sel){var f=root.querySelector(sel);if(f)f.removeAttribute('value');});
+  var csEl=root.querySelector('#cloudStatus');if(csEl)csEl.textContent='\u2601 Connecting to cloud\u2026';
   var admBodyEl=root.querySelector('#admBody');if(admBodyEl)admBodyEl.innerHTML='';
   var admNavEl=root.querySelector('#admNav');if(admNavEl)admNavEl.innerHTML='';
   var toastEl=root.querySelector('#admToast');
@@ -3254,6 +3326,7 @@ function exportSeparatePages(){
 adminEl.addEventListener('input',function(e){
   var p=e.target.dataset&&e.target.dataset.path;
   if(!p||p==='heroVideo.src')return;
+  sqftEdited=true;
   if(!initialLoadDone)editedBeforeLoad=true;
   var v=e.target.value;
   if(e.target.dataset.imgpreview){
@@ -3296,12 +3369,17 @@ adminEl.addEventListener('click',function(e){
   var act=btn.dataset.act,path=btn.dataset.path,idx=parseInt(btn.dataset.index,10);
   if(act==='adm-jump'){var jt=document.getElementById(btn.dataset.target);if(jt)jt.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});}
   else if(act==='save')saveAdmin();
+  else if(act==='save-cloud')saveToCloud();
+  else if(act==='cloud-logout')cloudLogout();
+  else if(act==='cloud-login-open'){localOnlyAdmin=false;cloudGate();}
+  else if(act==='download-sql')downloadSetupSql();
+  else if(act==='copy-sql')copySetupSql();
   else if(act==='view')closeAdmin();
   else if(act==='open-page'){pendingView=null;closeAdmin(true);openPage(btn.dataset.page);}
   else if(act==='export-pages'){exportSeparatePages();}
   else if(act==='reset'){
     if(!resetArmed){resetArmed=true;var origBtn=btn.textContent;btn.textContent='Tap Again To Reset All';setTimeout(function(){resetArmed=false;btn.textContent=origBtn;},3500);return;}
-    resetArmed=false;pendingView=null;clearSessionVideo();draft=deep(DEFAULTS);S=deep(DEFAULTS);
+    resetArmed=false;pendingView=null;clearSessionVideo();draft=deep(DEFAULTS);S=deep(DEFAULTS);sqftEdited=true;markCloudDirty();
     if(!initialLoadDone)editedBeforeLoad=true;
     deleteStoredSettings();
     applyAll();showPage(currentPage);renderAdminPanel(false);toast('Back to original');
@@ -3349,10 +3427,400 @@ adminEl.addEventListener('click',function(e){
   }
 });
 
+/* ================= CLOUD SAVE (Supabase — same project + owner login as Ai Studio) =================
+   Visitors read sqft_site_settings (id=1) + sqft-media photos/video with the
+   public publishable key. Only the owner login can write (row-level security
+   in setup.sql). Browser IndexedDB save stays as the fallback/backup. */
+var SB_URL='https://hkdgsmfhpjqqhdejoefr.supabase.co',
+    SB_KEY='sb_publishable_ypWNZyPv9Dnw5yT-5aUV8w_71D3Peu9',
+    OWNER_EMAIL='infogemzlk@gmail.com',
+    SB_TABLE='sqft_site_settings',SB_BUCKET='sqft-media';
+var sb=null,cloudUser=null,cloudSaving=false,cloudDirty=false,
+    cloudState='loading',localOnlyAdmin=false,recoveryMode=false,
+    lastCloudStatusMsg='☁ Connecting to cloud…',lastCloudStatusKind='';
+var SETUP_SQL=`-- ============================================================
+-- SquareFeet cloud save — ONE-TIME setup (run once only)
+-- Supabase project: hkdgsmfhpjqqhdejoefr (same project as Ai Studio)
+-- How: Supabase Dashboard -> SQL Editor -> New query ->
+--      paste this whole file -> Run
+-- Owner login already exists: infogemzlk@gmail.com
+-- (same password as Ai Studio Admin — no new user needed)
+-- This creates ONLY SquareFeet's table + storage.
+-- Ai Studio and WC tables/buckets are not touched.
+-- ============================================================
+
+-- 1) Settings table: one row (id = 1) holding the whole site
+create table if not exists public.sqft_site_settings (
+  id int primary key,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table public.sqft_site_settings enable row level security;
+
+-- Visitors (every phone/computer) can READ the published site
+drop policy if exists "sqft public read" on public.sqft_site_settings;
+create policy "sqft public read"
+  on public.sqft_site_settings for select
+  to anon, authenticated
+  using (true);
+
+-- Only the owner login can publish / change / delete
+drop policy if exists "sqft owner insert" on public.sqft_site_settings;
+create policy "sqft owner insert"
+  on public.sqft_site_settings for insert
+  to authenticated
+  with check ((auth.jwt() ->> 'email') = 'infogemzlk@gmail.com');
+
+drop policy if exists "sqft owner update" on public.sqft_site_settings;
+create policy "sqft owner update"
+  on public.sqft_site_settings for update
+  to authenticated
+  using ((auth.jwt() ->> 'email') = 'infogemzlk@gmail.com')
+  with check ((auth.jwt() ->> 'email') = 'infogemzlk@gmail.com');
+
+drop policy if exists "sqft owner delete" on public.sqft_site_settings;
+create policy "sqft owner delete"
+  on public.sqft_site_settings for delete
+  to authenticated
+  using ((auth.jwt() ->> 'email') = 'infogemzlk@gmail.com');
+
+-- 2) Public storage bucket for hero video + all photos (max 50 MB per file)
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('sqft-media', 'sqft-media', true, 52428800)
+on conflict (id) do update
+  set public = true, file_size_limit = 52428800;
+
+-- Visitors can view the video/photos
+drop policy if exists "sqft media public read" on storage.objects;
+create policy "sqft media public read"
+  on storage.objects for select
+  to anon, authenticated
+  using (bucket_id = 'sqft-media');
+
+-- Only the owner login can upload / replace / delete files
+drop policy if exists "sqft media owner insert" on storage.objects;
+create policy "sqft media owner insert"
+  on storage.objects for insert
+  to authenticated
+  with check (bucket_id = 'sqft-media'
+    and (auth.jwt() ->> 'email') = 'infogemzlk@gmail.com');
+
+drop policy if exists "sqft media owner update" on storage.objects;
+create policy "sqft media owner update"
+  on storage.objects for update
+  to authenticated
+  using (bucket_id = 'sqft-media'
+    and (auth.jwt() ->> 'email') = 'infogemzlk@gmail.com')
+  with check (bucket_id = 'sqft-media'
+    and (auth.jwt() ->> 'email') = 'infogemzlk@gmail.com');
+
+drop policy if exists "sqft media owner delete" on storage.objects;
+create policy "sqft media owner delete"
+  on storage.objects for delete
+  to authenticated
+  using (bucket_id = 'sqft-media'
+    and (auth.jwt() ->> 'email') = 'infogemzlk@gmail.com');
+
+select 'SquareFeet cloud ready — now log in to Admin (#admin) and press Save to Cloud' as done;
+`;
+function setCloudStatus(msg,kind){
+  lastCloudStatusMsg=msg;lastCloudStatusKind=kind||'';
+  var bar=document.getElementById('cloudStatus');
+  if(bar){bar.textContent=msg;bar.classList.toggle('warn',kind==='warn');}
+  var ls=document.getElementById('loginStatus');
+  if(ls){ls.textContent=msg;ls.classList.toggle('warn',kind==='warn');}
+  updateCloudButtons();
+}
+function updateCloudButtons(){
+  var btn=document.getElementById('saveCloudBtn');
+  if(btn&&!cloudSaving)btn.textContent=cloudUser?'☁ Save to Cloud':'☁ Save to Cloud (log in first)';
+  var out=document.getElementById('cloudLogoutBtn');
+  if(out)out.hidden=!cloudUser;
+}
+function markCloudDirty(){
+  if(cloudSaving)return;
+  cloudDirty=true;
+  setCloudStatus(cloudUser
+    ?'● Changes are on this browser — press ☁ Save to Cloud so visitors see them.'
+    :'● Changes saved in this browser only — log in and press ☁ Save to Cloud so visitors see them.','warn');
+}
+function cloudGate(){
+  var lg=document.getElementById('admLogin');
+  if(!lg)return;
+  var show=adminOpen&&!cloudUser&&!localOnlyAdmin;
+  lg.classList.toggle('open',show);
+  lg.setAttribute('aria-hidden',show?'false':'true');
+  if(show&&cloudState==='loading')setCloudStatus('☁ Checking cloud login…');
+  updateCloudButtons();
+}
+function cloudLogin(){
+  var email=(document.getElementById('loginEmail').value||'').trim().toLowerCase();
+  var pw=document.getElementById('loginPass').value;
+  var newPw=document.getElementById('newPass').value;
+  if(!sb){toast('Cloud could not load — check internet, then try again',6000);return;}
+  if(email!==OWNER_EMAIL){setCloudStatus('Owner email only: '+OWNER_EMAIL,'warn');return;}
+  var btn=document.getElementById('loginBtn');
+  btn.disabled=true;btn.textContent='Logging in…';
+  function done(){btn.disabled=false;btn.textContent='Log In To Admin';}
+  if(recoveryMode&&newPw){
+    sb.auth.updateUser({password:newPw}).then(function(res){
+      if(res.error)throw res.error;
+      recoveryMode=false;
+      document.getElementById('newPassWrap').hidden=true;
+      document.getElementById('newPass').value='';
+      cloudUser=res.data.user;localOnlyAdmin=false;done();cloudGate();
+      renderAdminPanel(false);
+      setCloudStatus('☁ New password saved ✓ Logged in as '+OWNER_EMAIL+'. Press ☁ Save to Cloud to publish.','ok');
+      toast('New password saved ✓ Admin open');
+    }).catch(function(err){done();setCloudStatus('Password change failed: '+(err.message||err),'warn');});
+    return;
+  }
+  if(!pw){done();setCloudStatus('Type your owner password — same as Ai Studio Admin.','warn');return;}
+  sb.auth.signInWithPassword({email:email,password:pw}).then(function(res){
+    if(res.error)throw res.error;
+    if(!res.data.user||(res.data.user.email||'').toLowerCase()!==OWNER_EMAIL){
+      return sb.auth.signOut().then(function(){throw new Error('Owner email only.');});
+    }
+    cloudUser=res.data.user;localOnlyAdmin=false;
+    document.getElementById('loginPass').value='';
+    done();cloudGate();renderAdminPanel(false);
+    setCloudStatus(cloudDirty||hadBrowserSave
+      ?'☁ Logged in ✓ Your changes are in this browser — press ☁ Save to Cloud and visitors will see your video, images and wording.'
+      :'☁ Cloud connected ✓ Logged in as '+OWNER_EMAIL+'. Make changes, then press ☁ Save to Cloud.','ok');
+    toast('Welcome back ✓ Admin open — press ☁ Save to Cloud to publish',6000);
+  }).catch(function(err){
+    done();
+    setCloudStatus('Login failed: '+(err.message||err)+' — same password as Ai Studio Admin.','warn');
+  });
+}
+function cloudLogout(){
+  function after(){
+    cloudUser=null;localOnlyAdmin=false;updateCloudButtons();
+    if(adminOpen){renderAdminPanel(false);cloudGate();}
+    setCloudStatus('Logged out. Log in again to Save to Cloud.','warn');
+    toast('Logged out');
+  }
+  if(sb)sb.auth.signOut().then(after,after);else after();
+}
+function downloadSetupSql(){
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([SETUP_SQL],{type:'text/plain'}));
+  a.download='setup.sql';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+  toast('setup.sql downloaded — run it once in Supabase SQL Editor',7000);
+}
+function copySetupSql(){
+  function fallback(){
+    var ta=document.createElement('textarea');ta.value=SETUP_SQL;
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');toast('Setup SQL copied ✓ Paste in Supabase SQL Editor',6000);}
+    catch(e){toast('Copy failed — use Download setup.sql',6000);}
+    ta.remove();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(SETUP_SQL).then(function(){
+      toast('Setup SQL copied ✓ Paste in Supabase SQL Editor, press Run',7000);
+    },fallback);
+  }else fallback();
+}
+function extForMime(mime){
+  return {'image/png':'png','image/webp':'webp','image/gif':'gif','image/jpeg':'jpg',
+    'video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov'}[mime]||'bin';
+}
+function dataUrlToBlob(dataUrl){
+  var parts=String(dataUrl).split(','),mime=(parts[0].match(/:(.*?);/)||[])[1]||'image/jpeg';
+  var bin=atob(parts[1]||''),bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return {blob:new Blob([bytes],{type:mime}),mime:mime};
+}
+function uploadToBucket(blob,mime,folder){
+  var path=folder+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,10)+'.'+extForMime(mime);
+  return sb.storage.from(SB_BUCKET).upload(path,blob,{contentType:mime,upsert:false})
+    .then(function(res){
+      if(res.error)throw res.error;
+      return sb.storage.from(SB_BUCKET).getPublicUrl(path).data.publicUrl;
+    });
+}
+/* find every uploaded photo/video still stored as data: text in the settings */
+function collectDataUrls(obj,found){
+  if(!obj||typeof obj!=='object')return;
+  Object.keys(obj).forEach(function(k){
+    var v=obj[k];
+    if(typeof v==='string'&&v.indexOf('data:')===0)found[v]=true;
+    else if(v&&typeof v==='object')collectDataUrls(v,found);
+  });
+}
+function replaceDataUrls(obj,urlMap){
+  if(!obj||typeof obj!=='object')return;
+  Object.keys(obj).forEach(function(k){
+    var v=obj[k];
+    if(typeof v==='string'&&urlMap[v])obj[k]=urlMap[v];
+    else if(v&&typeof v==='object')replaceDataUrls(v,urlMap);
+  });
+}
+function cloudSetupHint(err){
+  var m=String((err&&err.message)||err||'');
+  if(/sqft_site_settings|sqft-media|does not exist|not found|PGRST|42P01|relation|bucket/i.test(m))
+    return 'Cloud is not set up yet — run setup.sql once: Site Settings → ☁ Cloud Save → Download setup.sql, paste in Supabase SQL Editor, press Run. Then Save to Cloud again.';
+  if(/row-level security|permission|policy|unauthorized|jwt/i.test(m))
+    return 'Cloud refused the save — log out, log in again as '+OWNER_EMAIL+', and make sure setup.sql was run. ('+m+')';
+  if(/exceeded|too large|payload|413/i.test(m))
+    return 'A file is too big for cloud (max about 50 MB) — use a smaller hero video. ('+m+')';
+  return 'Save to Cloud failed: '+m+' — your changes are still saved in this browser.';
+}
+function saveToCloud(){
+  if(cloudSaving)return;
+  if(!sb){setCloudStatus('⚠ Cloud could not load — check internet. Changes stay saved in this browser.','warn');
+    toast('Cloud could not load — check internet',6000);return;}
+  if(!cloudUser){
+    localOnlyAdmin=false;cloudGate();
+    setCloudStatus('Log in with the owner email first — then ☁ Save to Cloud publishes to visitors.','warn');
+    toast('Log in first — then Save to Cloud',6000);return;
+  }
+  /* publish exactly what Admin shows now */
+  S=deep(draft);
+  if(sessionVideo.url&&!sessionVideo.file&&!S.heroVideo.src)S.heroVideo.src='';
+  cloudSaving=true;updateCloudButtons();
+  var btn=document.getElementById('saveCloudBtn');
+  if(btn){btn.disabled=true;btn.textContent='☁ Publishing…';}
+  setCloudStatus('☁ Publishing to cloud… keep this page open.');
+  var chain=Promise.resolve();
+  /* hero video file first (works even over the 10 MB browser-save limit) */
+  if(sessionVideo.file){
+    var vfile=sessionVideo.file,vmime=vfile.type||'video/mp4';
+    chain=chain.then(function(){
+      setCloudStatus('☁ Uploading hero video ('+fmtMB(vfile.size)+')… keep this page open.');
+      return uploadToBucket(vfile,vmime,'video');
+    }).then(function(url){
+      S.heroVideo.src=url;draft.heroVideo.src=url;
+      clearSessionVideo();sessionVideo.persisted=true;
+      applyHeroVideo();
+    });
+  }
+  /* then every uploaded photo / poster / logo / catalogue image */
+  chain=chain.then(function(){
+    var found={};collectDataUrls(S,found);
+    var urls=Object.keys(found),urlMap={},i=0;
+    function next(){
+      if(i>=urls.length){replaceDataUrls(S,urlMap);replaceDataUrls(draft,urlMap);return Promise.resolve();}
+      var dataUrl=urls[i];i++;
+      var conv=dataUrlToBlob(dataUrl);
+      var folder=conv.mime.indexOf('video/')===0?'video':'images';
+      setCloudStatus('☁ Uploading '+(folder==='video'?'video':'photo')+' '+i+' of '+urls.length+'… keep this page open.');
+      return uploadToBucket(conv.blob,conv.mime,folder).then(function(url){
+        urlMap[dataUrl]=url;return next();
+      });
+    }
+    return next();
+  }).then(function(){
+    setCloudStatus('☁ Saving website wording and settings…');
+    return sb.from(SB_TABLE)
+      .upsert({id:1,data:deep(S),updated_at:new Date().toISOString()},{onConflict:'id'})
+      .then(function(res){if(res.error)throw res.error;});
+  }).then(function(){
+    cloudDirty=false;sqftEdited=false;hadBrowserSave=true;
+    persistSite();applyAll();
+    if(adminOpen)renderAdminPanel(false);
+    var when=new Date().toLocaleString();
+    setCloudStatus('☁ Saved to cloud ✓ '+when+' — visitors now see this video, images and wording on every device.','ok');
+    toast('Saved to Cloud ✓ Live website updated for everyone',7000);
+  }).catch(function(err){
+    var hint=cloudSetupHint(err);
+    setCloudStatus('⚠ '+hint,'warn');
+    toast(hint,9000);
+    persistSite(); /* uploaded URLs so far are kept in this browser too */
+  }).then(function(){
+    cloudSaving=false;
+    if(btn)btn.disabled=false;
+    updateCloudButtons();
+  });
+}
+function loadCloud(){
+  if(!window.supabase||!window.supabase.createClient){
+    cloudState='offline';
+    setCloudStatus('⚠ Cloud library could not load (check internet). Website shows browser / built-in content.','warn');
+    cloudGate();return;
+  }
+  try{sb=window.supabase.createClient(SB_URL,SB_KEY);}
+  catch(e){cloudState='offline';
+    setCloudStatus('⚠ Cloud connection failed: '+e.message,'warn');cloudGate();return;}
+  sb.auth.onAuthStateChange(function(event,session){
+    if(event==='PASSWORD_RECOVERY'){
+      recoveryMode=true;
+      if(session&&session.user)cloudUser=session.user;
+      if(!adminOpen)openAdmin();
+      localOnlyAdmin=false;
+      var lg=document.getElementById('admLogin');
+      if(lg){lg.classList.add('open');lg.setAttribute('aria-hidden','false');}
+      document.getElementById('newPassWrap').hidden=false;
+      setCloudStatus('Type your new password, then press Log In To Admin.','ok');
+    }
+    if(event==='SIGNED_OUT'){cloudUser=null;updateCloudButtons();}
+  });
+  sb.auth.getSession().then(function(res){
+    var user=res&&res.data&&res.data.session&&res.data.session.user;
+    if(user&&(user.email||'').toLowerCase()===OWNER_EMAIL)cloudUser=user;
+    updateCloudButtons();cloudGate();
+  }).catch(function(){cloudGate();});
+  /* visitors: cloud version wins. No cloud row yet = keep browser save /
+     built-in content, so the owner's first Save to Cloud publishes the
+     hero video and images already uploaded in this browser. */
+  storageReady.then(function(){
+    return sb.from(SB_TABLE).select('data,updated_at').eq('id',1).maybeSingle();
+  }).then(function(res){
+    if(res.error)throw res.error;
+    cloudState='ready';
+    if(res.data&&res.data.data&&Object.keys(res.data.data).length){
+      if(sqftEdited){
+        cloudDirty=true;
+        setCloudStatus('☁ Cloud connected ✓ Your new edits in this browser were kept — press ☁ Save to Cloud to publish them.','warn');
+      }else{
+        applyLoadedSettings(res.data.data);
+        persistSite(); /* cache the cloud version for offline fallback */
+        cloudDirty=false;
+        setCloudStatus('☁ Cloud connected ✓ Live content loaded from cloud'+
+          (res.data.updated_at?' (last saved '+new Date(res.data.updated_at).toLocaleString()+')':'')+
+          '. Visitors see this version.','ok');
+      }
+    }else{
+      setCloudStatus(hadBrowserSave
+        ?'☁ Cloud ready ✓ Nothing published yet — your hero video/images are in this browser. Log in and press ☁ Save to Cloud so visitors see them.'
+        :'☁ Cloud ready ✓ Nothing published yet — log in to Admin (#admin) and press ☁ Save to Cloud to publish.','warn');
+    }
+    cloudGate();
+  }).catch(function(err){
+    cloudState='error';
+    var m=String((err&&err.message)||err||'');
+    setCloudStatus(/sqft_site_settings|does not exist|PGRST|42P01|relation/i.test(m)
+      ?'⚠ Cloud not set up yet — run setup.sql once (Admin → Site Settings → ☁ Cloud Save), then log in and Save to Cloud. Website shows browser / built-in content meanwhile.'
+      :'⚠ Cloud could not be reached ('+m+'). Website shows browser / built-in content.','warn');
+    cloudGate();
+  });
+}
+document.getElementById('loginBtn').addEventListener('click',cloudLogin);
+document.getElementById('loginPass').addEventListener('keydown',function(e){if(e.key==='Enter')cloudLogin();});
+document.getElementById('newPass').addEventListener('keydown',function(e){if(e.key==='Enter')cloudLogin();});
+document.getElementById('forgotPass').addEventListener('click',function(){
+  if(!sb){toast('Cloud could not load — check internet',6000);return;}
+  sb.auth.resetPasswordForEmail(OWNER_EMAIL,{redirectTo:location.origin+location.pathname})
+    .then(function(res){
+      if(res.error)throw res.error;
+      setCloudStatus('Password reset email sent ✓ Check '+OWNER_EMAIL+' and open the link.','ok');
+      toast('Password reset email sent ✓ Check '+OWNER_EMAIL,7000);
+    }).catch(function(err){setCloudStatus('Reset email failed: '+(err.message||err),'warn');});
+});
+document.getElementById('loginFallback').addEventListener('click',function(){
+  localOnlyAdmin=true;cloudGate();
+  setCloudStatus('Admin open in this browser only — changes will not reach visitors until you log in and press ☁ Save to Cloud.','warn');
+  toast('Browser-only Admin — log in to publish to visitors',6500);
+});
+document.getElementById('loginView').addEventListener('click',function(){closeAdmin();});
+
 /* ---------- start ---------- */
 applyAll();
 routeFromHash();
 onScroll();
+loadCloud(); /* visitors get the published cloud version automatically */
 </script>
 </body>
 </html>
